@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nadia Kusuma — Links</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --bg-canvas: #FBFBFB;
+      --bg-stage-mobile: #ECEEF2;
+      --surface: #FFFFFF;
+      --ink: #111315;
+      --ink-muted: #5C636E;
+      --border: rgba(17, 19, 21, 0.07);
+      --border-strong: rgba(17, 19, 21, 0.14);
+      --accent-copy: #22C55E;
+      --accent-copy-hover: #16A34A;
+      --radius-card: 24px;
+      --shadow-card: 0 2px 6px rgba(17, 19, 21, 0.03), 0 1px 2px rgba(17, 19, 21, 0.04);
+      --shadow-card-hover: 0 14px 28px -8px rgba(17, 19, 21, 0.10), 0 4px 10px -4px rgba(17, 19, 21, 0.05);
+      --shadow-dock: 0 12px 36px rgba(17, 19, 21, 0.12), 0 2px 8px rgba(17, 19, 21, 0.06);
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.35s var(--ease-spring);
+    }
+
+    body.mode-mobile {
+      background: var(--bg-stage-mobile);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 200;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid #2563EB;
+      outline-offset: 2px;
+    }
+
+    .stage {
+      width: 100%;
+      min-height: 100vh;
+      padding: 48px 32px 124px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: padding 0.4s var(--ease-spring);
+    }
+
+    .bento-shell {
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+      transition: max-width 0.45s var(--ease-spring), padding 0.45s var(--ease-spring), border-radius 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-spring), background-color 0.35s var(--ease-spring);
+    }
+
+    .profile-col {
+      position: sticky;
+      top: 52px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .avatar-wrap {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #DCE7EC;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(17, 19, 21, 0.08);
+      margin-bottom: 24px;
+      flex-shrink: 0;
+      transition: width 0.35s var(--ease-spring), height 0.35s var(--ease-spring);
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 2.6vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+
+    .profile-bio {
+      font-size: 1.02rem;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 32ch;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 176px;
+      grid-auto-flow: dense;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      color: var(--ink);
+      transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+        box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+        border-color 180ms ease;
+    }
+
+    .tile:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tile:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-card-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .tile[data-size="1x1"] {
+      grid-column: span 1;
+      grid-row: span 1;
+    }
+
+    .tile[data-size="2x1"] {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+
+    .tile[data-size="1x2"] {
+      grid-column: span 1;
+      grid-row: span 2;
+    }
+
+    .tile[data-size="2x2"] {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .tile:not(.tile-photo):not(.tile-map):not(.tile-spotify-embed)[data-size="1x1"],
+    .tile:not(.tile-photo):not(.tile-map):not(.tile-spotify-embed)[data-size="2x1"] {
+      padding: 16px;
+      gap: 6px;
+    }
+
+    .tile[data-size="1x1"] .tile-head,
+    .tile[data-size="2x1"] .tile-head {
+      gap: 6px;
+    }
+
+    .tile[data-size="1x1"] .tile-title {
+      -webkit-line-clamp: 1;
+    }
+
+    .tile[data-size="1x1"] .ig-grid,
+    .tile[data-size="2x1"] .ig-grid,
+    .tile[data-size="1x1"] .gh-graph,
+    .tile[data-size="2x1"] .gh-graph,
+    .tile[data-size="1x1"] .showcase-mockups {
+      display: none;
+    }
+
+    .tile[data-size="1x1"].tile-showcase {
+      flex-direction: column;
+    }
+
+    .tile-hit {
+      position: absolute;
+      inset: 0;
+      z-index: 410;
+      border-radius: inherit;
+    }
+
+    .tile.tint-sky {
+      background: #F1F8FE;
+      border-color: rgba(29, 155, 240, 0.14);
+    }
+
+    .tile.tint-mint {
+      background: #EEFCF3;
+      border-color: rgba(30, 215, 96, 0.18);
+    }
+
+    .tile.tint-rose {
+      background: #FFF2F2;
+      border-color: rgba(239, 68, 68, 0.14);
+    }
+
+    .tile.tint-blush {
+      background: #FDF2F7;
+      border-color: rgba(234, 76, 137, 0.14);
+    }
+
+    .tile.tint-amber {
+      background: #FFFBEB;
+      border-color: rgba(245, 158, 11, 0.18);
+    }
+
+    .tile.tint-slate {
+      background: #F3F6FA;
+      border-color: rgba(10, 102, 194, 0.14);
+    }
+
+    .tile.tint-ice {
+      background: #F2F7FF;
+      border-color: rgba(59, 130, 246, 0.15);
+    }
+
+    .tile.tint-white {
+      background: #FFFFFF;
+    }
+
+    .tile.tint-shopee {
+      background: #FFF5F2;
+      border-color: rgba(238, 77, 45, 0.16);
+    }
+
+    .tile.tint-tokped {
+      background: #F0FAF1;
+      border-color: rgba(66, 181, 73, 0.18);
+    }
+
+    .tile.tint-order {
+      background: #F4F5F7;
+      border-color: rgba(17, 19, 21, 0.10);
+    }
+
+    .tile-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .tile-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.28;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .pill-blue {
+      background: #3B9EFF;
+      color: #FFFFFF;
+    }
+
+    .pill-ig {
+      background: #3B82F6;
+      color: #FFFFFF;
+    }
+
+    .pill-red {
+      background: #FF0000;
+      color: #FFFFFF;
+    }
+
+    .pill-green {
+      background: #22C55E;
+      color: #FFFFFF;
+    }
+
+    .pill-indigo {
+      background: #6366F1;
+      color: #FFFFFF;
+    }
+
+    .pill-pink {
+      background: #D9467A;
+      color: #FFFFFF;
+    }
+
+    .pill-ghost {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+
+    .pill-shopee {
+      background: #EE4D2D;
+      color: #FFFFFF;
+    }
+
+    .pill-tokped {
+      background: #42B549;
+      color: #FFFFFF;
+    }
+
+    .pill-order {
+      background: #111315;
+      color: #FFFFFF;
+    }
+
+    .ig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .ig-grid>* {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .ig-swatch {
+      background: linear-gradient(135deg, #DBEAFE 0%, #93C5FD 100%);
+    }
+
+    .gh-graph {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin: 12px 0;
+    }
+
+    .gh-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      background: #EBEDF0;
+    }
+
+    .gh-l1 {
+      background: #9BE9A8;
+    }
+
+    .gh-l2 {
+      background: #40C463;
+    }
+
+    .gh-l3 {
+      background: #30A14E;
+    }
+
+    .gh-l4 {
+      background: #216E39;
+    }
+
+    .tile-spotify-embed {
+      padding: 0;
+      background: #121212;
+      border: 0;
+    }
+
+    .spotify-embed {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      border-radius: inherit;
+    }
+
+    .tile-spotify-embed[data-size="1x1"] .spotify-embed {
+      display: none;
+    }
+
+    .tile-spotify-embed:not([data-size="1x1"]) .spotify-compact-fallback {
+      display: none;
+    }
+
+    .tile-spotify-embed[data-size="1x1"] {
+      background: #EEFCF3;
+      padding: 16px;
+      border: 1px solid rgba(30, 215, 96, 0.18);
+    }
+
+    .spotify-compact-fallback {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .tile.tint-portfolio {
+      background: #F5F3FF;
+      border-color: rgba(124, 58, 237, 0.16);
+    }
+
+    .pill-portfolio {
+      background: #7C3AED;
+      color: #FFFFFF;
+    }
+
+    .tile-photo {
+      padding: 0;
+    }
+
+    .tile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s var(--ease-spring);
+    }
+
+    .tile-photo:hover img {
+      transform: scale(1.04);
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .tile-map {
+      padding: 0;
+      background: linear-gradient(135deg, #E8F3EC 0%, #DFECF5 100%);
+    }
+
+    .tile-map .leaflet-container {
+      background: linear-gradient(135deg, #E8F3EC 0%, #DFECF5 100%);
+    }
+
+    .map-canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 158px;
+      z-index: 1;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+      padding: 1px 5px !important;
+    }
+
+    .map-badge {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 400;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      pointer-events: none;
+    }
+
+    .tile-showcase {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .showcase-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .showcase-mockups {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mini-phone {
+      width: 66px;
+      height: 126px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 19, 21, 0.08);
+      box-shadow: 0 6px 14px rgba(17, 19, 21, 0.07);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mini-bar {
+      height: 6px;
+      border-radius: 4px;
+      background: #E5E7EB;
+    }
+
+    .mini-bar.accent {
+      background: #3B82F6;
+      width: 65%;
+    }
+
+    .mini-block {
+      flex: 1;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #EFF6FF, #DBEAFE);
+    }
+
+    .dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 500;
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(17, 19, 21, 0.08);
+      border-radius: 18px;
+      padding: 7px 8px;
+      box-shadow: var(--shadow-dock);
+    }
+
+    .dock-copy {
+      background: var(--accent-copy);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .dock-copy:hover {
+      background: var(--accent-copy-hover);
+    }
+
+    .dock-copy:active {
+      transform: scale(0.97);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(17, 19, 21, 0.10);
+      margin: 0 2px;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #F3F4F6;
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .switch-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(17, 19, 21, 0.18);
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(17, 19, 21, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 600;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-spring);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 1) Mode preview Mobile (tombol Mobile di desktop) */
+    body.mode-mobile .stage {
+      padding: 32px 16px 124px;
+    }
+
+    body.mode-mobile .bento-shell {
+      max-width: 416px;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      background: var(--surface);
+      padding: 36px 24px 32px;
+      border-radius: 40px;
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      box-shadow: 0 28px 64px -16px rgba(17, 19, 21, 0.14), 0 4px 16px rgba(17, 19, 21, 0.04);
+    }
+
+    body.mode-mobile .profile-col {
+      position: static;
+    }
+
+    body.mode-mobile .avatar-wrap {
+      width: 108px;
+      height: 108px;
+      margin-bottom: 18px;
+    }
+
+    body.mode-mobile .profile-name {
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+    }
+
+    body.mode-mobile .profile-bio {
+      font-size: 0.94rem;
+    }
+
+    body.mode-mobile .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 171px;
+      gap: 14px;
+    }
+
+    body.mode-mobile .tile {
+      padding: 16px;
+      border-radius: 22px;
+    }
+
+    body.mode-mobile .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+
+    body.mode-mobile .mini-phone:last-child {
+      display: none;
+    }
+
+    body.mode-mobile .tile.tile-spotify-embed:not([data-size="1x1"]) {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    body.mode-mobile .tile.tile-spotify-embed:not([data-size="1x1"]) .spotify-embed {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-height: none;
+    }
+
+    /* 2) Layar tablet / HP (421px - 960px): Spotify 2x2 penuh */
+    @media (max-width: 960px) {
+      .stage {
+        padding: 28px 18px 124px;
+      }
+
+      .bento-shell {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        max-width: 640px;
+      }
+
+      .profile-col {
+        position: static;
+      }
+
+      .avatar-wrap {
+        width: 112px;
+        height: 112px;
+        margin-bottom: 18px;
+      }
+
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 171px;
+        gap: 14px;
+      }
+
+      .view-switch,
+      .dock-divider {
+        display: none;
+      }
+
+      .tile.tile-spotify-embed:not([data-size="1x1"]) {
+        grid-column: 1 / -1;
+        grid-row: span 2;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .tile.tile-spotify-embed:not([data-size="1x1"]) .spotify-embed {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+      }
+    }
+
+    /* 3) Layar HP sempit (<= 420px): Spotify kompak 152px, wajib paling bawah */
+    @media (max-width: 420px) {
+      .bento-grid {
+        grid-auto-rows: 162px;
+      }
+
+      .tile.tile-spotify-embed:not([data-size="1x1"]),
+      .tile.tile-spotify-embed:not([data-size="1x1"]) .spotify-embed {
+        grid-column: 1 / -1;
+        grid-row: span 1;
+        height: 152px;
+        min-height: 152px;
+        max-height: 152px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#bento-grid" class="skip-link">Loncat ke grid kartu</a>
+
+  <div class="stage">
+    <div class="bento-shell">
+      <aside class="profile-col" aria-label="Profil kreator">
+        <div class="avatar-wrap">
+          <img id="profile-avatar" src="./assets/avatar.jpg" alt="Foto profil" width="152" height="152">
+        </div>
+        <h1 class="profile-name" id="profile-name">Nadia Kusuma</h1>
+        <p class="profile-bio" id="profile-bio"></p>
+      </aside>
+      <main class="bento-grid" id="bento-grid" aria-label="Daftar tautan dan kartu bento"></main>
+    </div>
+  </div>
+
+  <nav class="dock-wrap" aria-label="Kontrol halaman">
+    <div class="dock">
+      <button type="button" class="dock-copy" id="btn-copy-link">Copy Link</button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <div class="view-switch" role="group" aria-label="Mode tampilan">
+        <button type="button" class="switch-btn" id="btn-view-desktop" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" /></svg>
+          Desktop
+        </button>
+        <button type="button" class="switch-btn" id="btn-view-mobile" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" />
+            <path d="M12 18h.01" /></svg>
+          Mobile
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      const PLATFORM_META = {
+        twitter: {
+          tint: 'tint-sky',
+          pill: 'pill-blue',
+          bg: '#3B9EFF',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.8a8.5 8.5 0 0 1-2.4.7 4.2 4.2 0 0 0 1.8-2.3 8.4 8.4 0 0 1-2.6 1 4.1 4.1 0 0 0-7 3.8A11.7 11.7 0 0 1 3.4 4.7a4.1 4.1 0 0 0 1.3 5.5 4.1 4.1 0 0 1-1.9-.5v.1a4.1 4.1 0 0 0 3.3 4 4.2 4.2 0 0 1-1.9.1 4.1 4.1 0 0 0 3.9 2.8A8.3 8.3 0 0 1 2 18.5a11.7 11.7 0 0 0 6.3 1.9c7.6 0 11.7-6.3 11.7-11.7v-.5A8.4 8.4 0 0 0 22 5.8Z"/></svg>'
+        },
+        instagram: {
+          tint: 'tint-white',
+          pill: 'pill-ig',
+          bg: 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+        },
+        youtube: {
+          tint: 'tint-rose',
+          pill: 'pill-red',
+          bg: '#FF0000',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8ZM10 15.2V8.8l5.3 3.2-5.3 3.2Z"/></svg>'
+        },
+        linkedin: {
+          tint: 'tint-slate',
+          pill: 'pill-ghost',
+          bg: '#0A66C2',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.9 8.5v10H3.6v-10h3.3ZM5.3 3.5a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8ZM20.4 18.5h-3.3v-5.2c0-1.3-.5-2.1-1.6-2.1-.9 0-1.4.6-1.6 1.2-.1.2-.1.5-.1.8v5.3h-3.3v-10h3.2v1.4a3.2 3.2 0 0 1 3-1.6c2.2 0 3.7 1.4 3.7 4.4v5.8Z"/></svg>'
+        },
+        github: {
+          tint: 'tint-white',
+          pill: 'pill-ghost',
+          bg: '#181717',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>'
+        },
+        spotify: {
+          tint: 'tint-mint',
+          pill: 'pill-green',
+          bg: '#1ED760',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.6-1.6-6-2-9.9-1.1a.7.7 0 1 1-.3-1.4c4.3-1 8-.6 11 1.2.3.2.4.7.2 1.1Zm1.2-2.7a.9.9 0 0 1-1.2.3c-3-1.8-7.6-2.4-11.2-1.3a.9.9 0 0 1-.5-1.7c4.1-1.2 9.2-.6 12.6 1.5.4.2.5.8.3 1.2Zm.1-2.8C14.3 8.8 8.4 8.6 5 9.6a1 1 0 1 1-.6-2c3.9-1.2 10.4-1 14.5 1.5a1 1 0 0 1-1 1.8Z"/></svg>'
+        },
+        dribbble: {
+          tint: 'tint-blush',
+          pill: 'pill-pink',
+          bg: '#EA4C89',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.6 3.7c3.2 4.2 5.4 9.1 6.6 16.5M3.3 10.5c5.8.1 11.4-.9 15.8-4.4M5.4 18.1c3.4-4 7.7-5.6 15.3-4.6"/></svg>'
+        },
+        coffee: {
+          tint: 'tint-amber',
+          pill: 'pill-indigo',
+          bg: '#FFDD00',
+          fg: '#111315',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>'
+        },
+        link: {
+          tint: 'tint-ice',
+          pill: 'pill-blue',
+          bg: '#2563EB',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'
+        },
+        shopee: {
+          tint: 'tint-shopee',
+          pill: 'pill-shopee',
+          bg: '#EE4D2D',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M10.5 13.5c0-.8.7-1.3 1.5-1.3s1.5.5 1.5 1.2c0 1.4-3 1.2-3 2.6 0 .8.7 1.3 1.5 1.3s1.5-.5 1.5-1.3"/></svg>'
+        },
+        tokped: {
+          tint: 'tint-tokped',
+          pill: 'pill-tokped',
+          bg: '#42B549',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14l-1 11H6L5 9Z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9"/><circle cx="10" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>'
+        },
+        order: {
+          tint: 'tint-order',
+          pill: 'pill-order',
+          bg: '#111315',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>'
+        },
+        portfolio: {
+          tint: 'tint-portfolio',
+          pill: 'pill-portfolio',
+          bg: '#7C3AED',
+          fg: '#fff',
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>'
+        },
+      };
+
+      const gridEl = document.getElementById('bento-grid');
+      const avatarEl = document.getElementById('profile-avatar');
+      const nameEl = document.getElementById('profile-name');
+      const bioEl = document.getElementById('profile-bio');
+      const toastEl = document.getElementById('toast');
+      let viewMode = 'desktop';
+      let mapInstances = [];
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, c => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        } [c]));
+      }
+
+      function safeUrl(url) {
+        try {
+          const u = new URL(url);
+          return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : 'https://example.com';
+        } catch {
+          return 'https://example.com';
+        }
+      }
+
+      function parseSpotifyEmbed(url) {
+        const m = String(url || '').match(
+          /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|playlist|album|artist|episode|show)\/([a-zA-Z0-9]+)/);
+        return m ? 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator' : null;
+      }
+
+      function parseMapCoords(url, sub, fallbackLat, fallbackLng) {
+        const src = String(url || '');
+        const pin = src.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+        if (pin) return [parseFloat(pin[1]), parseFloat(pin[2])];
+        const at = src.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (at) return [parseFloat(at[1]), parseFloat(at[2])];
+        const q = src.match(/[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (q) return [parseFloat(q[1]), parseFloat(q[2])];
+        const txt = String(sub || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+        if (txt) return [parseFloat(txt[1]), parseFloat(txt[2])];
+        return [Number.isFinite(fallbackLat) ? fallbackLat : -7.4115334, Number.isFinite(fallbackLng) ? fallbackLng :
+          109.2300667
+        ];
+      }
+
+      function renderIcon(platform) {
+        const meta = PLATFORM_META[platform] || PLATFORM_META.link;
+        return `<span class="brand-icon" style="background:${meta.bg};color:${meta.fg}" aria-hidden="true">${meta.icon}</span>`;
+      }
+
+      function renderGithubGraph() {
+        const levels = [0, 1, 2, 0, 3, 1, 0, 1, 2, 4, 2, 1, 0, 1, 0, 3, 2, 1, 2, 3, 0, 2, 1, 3, 4, 2, 1, 1, 0, 1, 2,
+          3, 1, 0, 2, 1, 0, 1, 2, 3, 2, 0
+        ];
+        return `<div class="gh-graph" aria-hidden="true">${levels.map(l => `<span class="gh-cell ${l ? 'gh-l' + l : ''}"></span>`).join('')}</div>`;
+      }
+
+      function renderTile(tile, avatar) {
+        const meta = PLATFORM_META[tile.platform] || PLATFORM_META.link;
+        const href = safeUrl(tile.url);
+
+        if (tile.type === 'photo') {
+          return `
+            <article class="tile tile-photo" data-size="${tile.size}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+              <img src="${escapeHtml(tile.img || './assets/workspace.jpg')}" alt="${escapeHtml(tile.title)}" loading="lazy">
+              <span class="photo-caption">${escapeHtml(tile.title)}</span>
+            </article>
+          `;
+        }
+
+        if (tile.type === 'map' || tile.platform === 'map') {
+          return `
+            <article class="tile tile-map" data-size="${tile.size}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka peta ${escapeHtml(tile.title)}"></a>
+              <div class="map-canvas" id="leaflet-map-${escapeHtml(tile.id)}" role="region" aria-label="Peta lokasi ${escapeHtml(tile.title)}"></div>
+              <span class="map-badge">${escapeHtml(tile.title)}</span>
+            </article>
+          `;
+        }
+
+        if (tile.type === 'spotify' || tile.platform === 'spotify') {
+          const embedUrl = parseSpotifyEmbed(tile.url);
+          if (embedUrl) {
+            return `
+              <article class="tile tile-spotify-embed" data-size="${tile.size}">
+                <iframe class="spotify-embed" src="${embedUrl}" width="100%" height="100%" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="${escapeHtml(tile.title)}"></iframe>
+                <div class="spotify-compact-fallback">
+                  <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+                  <div class="tile-head">
+                    ${renderIcon('spotify')}
+                    <div>
+                      <h2 class="tile-title">${escapeHtml(tile.title)}</h2>
+                      <p class="tile-sub">${escapeHtml(tile.sub || 'Spotify')}</p>
+                    </div>
+                  </div>
+                  <span class="tile-pill pill-green">Play</span>
+                </div>
+              </article>
+            `;
+          }
+        }
+
+        if (tile.type === 'instagram') {
+          const gallery = Array.isArray(tile.gallery) && tile.gallery.length === 4 ?
+            tile.gallery : ['./assets/coffee.jpg', './assets/workspace.jpg', '', avatar || './assets/avatar.jpg'];
+          const cells = gallery.map((src, i) => src ?
+            `<img src="${escapeHtml(src)}" alt="Galeri ${i + 1}" loading="lazy">` :
+            `<div class="ig-swatch" aria-hidden="true"></div>`
+          ).join('');
+          return `
+            <article class="tile tint-white" data-size="${tile.size}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+              <div class="tile-head">
+                ${renderIcon('instagram')}
+                <div>
+                  <h2 class="tile-title">${escapeHtml(tile.title)}</h2>
+                  ${tile.sub ? `<p class="tile-sub">${escapeHtml(tile.sub)}</p>` : ''}
+                </div>
+              </div>
+              <div class="ig-grid">${cells}</div>
+              <span class="tile-pill pill-ig">${escapeHtml(tile.cta || 'Follow')}</span>
+            </article>
+          `;
+        }
+
+        if (tile.type === 'github') {
+          return `
+            <article class="tile tint-white" data-size="${tile.size}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+              <div class="tile-head">
+                ${renderIcon('github')}
+                <div>
+                  <h2 class="tile-title">${escapeHtml(tile.title)}</h2>
+                  ${tile.sub ? `<p class="tile-sub">${escapeHtml(tile.sub)}</p>` : ''}
+                </div>
+              </div>
+              ${renderGithubGraph()}
+              <span class="tile-pill pill-ghost">${escapeHtml(tile.cta || 'Follow')}</span>
+            </article>
+          `;
+        }
+
+        if (tile.type === 'showcase') {
+          return `
+            <article class="tile tile-showcase tint-ice" data-size="${tile.size}">
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+              <div class="showcase-info">
+                <div class="tile-head">
+                  ${renderIcon(tile.platform)}
+                  <div>
+                    <h2 class="tile-title">${escapeHtml(tile.title)}</h2>
+                    ${tile.sub ? `<p class="tile-sub">${escapeHtml(tile.sub)}</p>` : ''}
+                  </div>
+                </div>
+                <span class="tile-pill pill-blue">${escapeHtml(tile.cta || 'Open')}</span>
+              </div>
+              <div class="showcase-mockups" aria-hidden="true">
+                <div class="mini-phone"><div class="mini-bar accent"></div><div class="mini-bar"></div><div class="mini-block"></div></div>
+                <div class="mini-phone"><div class="mini-block" style="background:linear-gradient(145deg,#ECFDF5,#A7F3D0)"></div><div class="mini-bar"></div><div class="mini-bar accent" style="width:45%"></div></div>
+              </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="tile ${meta.tint}" data-size="${tile.size}">
+            <a href="${href}" target="_blank" rel="noopener noreferrer" class="tile-hit" aria-label="Buka ${escapeHtml(tile.title)}"></a>
+            <div class="tile-head">
+              ${renderIcon(tile.platform)}
+              <div>
+                <h2 class="tile-title">${escapeHtml(tile.title)}</h2>
+                ${tile.sub ? `<p class="tile-sub">${escapeHtml(tile.sub)}</p>` : ''}
+              </div>
+            </div>
+            <span class="tile-pill ${tile.cta ? meta.pill : 'pill-ghost'}">${escapeHtml(tile.cta || 'Open')}</span>
+          </article>
+        `;
+      }
+
+      function initMaps(tiles) {
+        mapInstances.forEach(m => m.remove());
+        mapInstances = [];
+        if (typeof L === 'undefined') return;
+        tiles.filter(t => t.type === 'map' || t.platform === 'map').forEach(mapTile => {
+          const el = document.getElementById('leaflet-map-' + mapTile.id);
+          if (!el) return;
+          const coords = parseMapCoords(mapTile.url, mapTile.sub, mapTile.lat, mapTile.lng);
+          const m = L.map(el, {
+            center: coords,
+            zoom: 15,
+            zoomControl: false,
+            dragging: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            tap: false
+          });
+          L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+              attribution: 'Tiles © Esri',
+              maxZoom: 18
+            }).addTo(m);
+          L.circleMarker(coords, {
+            radius: 8,
+            fillColor: '#2563EB',
+            color: '#FFFFFF',
+            weight: 3,
+            opacity: 1,
+            fillOpacity: 1
+          }).addTo(m);
+          mapInstances.push(m);
+        });
+      }
+
+      function setViewMode(mode) {
+        if (viewMode === mode) return;
+        viewMode = mode;
+        const apply = () => {
+          document.body.classList.toggle('mode-mobile', mode === 'mobile');
+          document.getElementById('btn-view-desktop').setAttribute('aria-pressed', String(mode === 'desktop'));
+          document.getElementById('btn-view-mobile').setAttribute('aria-pressed', String(mode === 'mobile'));
+        };
+        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.startViewTransition(apply);
+        } else {
+          apply();
+        }
+        setTimeout(() => mapInstances.forEach(m => m.invalidateSize()), 460);
+      }
+
+      document.getElementById('btn-view-desktop').addEventListener('click', () => setViewMode('desktop'));
+      document.getElementById('btn-view-mobile').addEventListener('click', () => setViewMode('mobile'));
+
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const url = window.location.origin + window.location.pathname;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Link disalin!')).catch(() => fallbackCopy(
+            url));
+        } else {
+          fallbackCopy(url);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Link disalin!');
+        } catch {
+          showToast('Salin manual: ' + text);
+        }
+        document.body.removeChild(ta);
+      }
+
+      fetch('./data.json', {
+          cache: 'no-store'
+        })
+        .then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(state => {
+          document.title = state.name + ' — Links';
+          avatarEl.src = state.avatar || './assets/avatar.jpg';
+          avatarEl.alt = 'Foto profil ' + state.name;
+          nameEl.textContent = state.name;
+          bioEl.textContent = state.bio;
+          gridEl.innerHTML = (state.tiles || []).map(t => renderTile(t, state.avatar)).join('');
+          initMaps(state.tiles || []);
+        })
+        .catch(() => {
+          bioEl.textContent = 'Buka lewat server web / GitHub Pages agar data.json termuat.';
+        });
+    })();
+  </script>
+</body>
+</html>

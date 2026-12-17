@@ -1,0 +1,115 @@
+{
+    "name": "Bagus Satria P",
+    "bio": "IT Staff & Tech Enthusiast di Purwokerto. Mengembangkan aplikasi web, sistem IoT, dan solusi teknologi.",
+    "avatar": "./assets/avatar.jpg",
+    "tiles": [
+        {
+            "id": "t-portfolio",
+            "type": "social",
+            "platform": "portfolio",
+            "size": "1x1",
+            "title": "Web Portofolio",
+            "sub": "bagussp99.github.io",
+            "cta": "Lihat Karya",
+            "url": "https://bagussp99.github.io"
+        },
+        {
+            "id": "t-li",
+            "type": "social",
+            "platform": "linkedin",
+            "size": "1x1",
+            "title": "Let's connect",
+            "sub": "linkedin.com",
+            "cta": "Connect",
+            "url": "https://www.linkedin.com/in/bagussp26/"
+        },
+        {
+            "id": "t-ig",
+            "type": "instagram",
+            "platform": "instagram",
+            "size": "1x1",
+            "title": "Instagram",
+            "sub": "@satriaartama",
+            "cta": "Follow",
+            "url": "https://instagram.com/satriaartama",
+            "gallery": [
+                "./assets/coffee.jpg",
+                "./assets/workspace.jpg",
+                "",
+                "./assets/avatar.jpg"
+            ]
+        },
+        {
+            "id": "t-yt",
+            "type": "social",
+            "platform": "youtube",
+            "size": "1x1",
+            "title": "SatriaArtama",
+            "sub": "YouTube",
+            "cta": "Subscribe",
+            "url": "https://www.youtube.com/@satriaartama217"
+        },
+        {
+            "id": "t-gh",
+            "type": "github",
+            "platform": "github",
+            "size": "1x1",
+            "title": "GitHub",
+            "sub": "@bagussp99",
+            "cta": "Follow",
+            "url": "https://github.com/bagussp99"
+        },
+        {
+            "id": "t-shopee",
+            "type": "social",
+            "platform": "shopee",
+            "size": "1x1",
+            "title": "Shopee",
+            "sub": "Satrium",
+            "cta": "Beli",
+            "url": "https://shopee.co.id/bagussp99"
+        },
+        {
+            "id": "t-tokped",
+            "type": "social",
+            "platform": "tokped",
+            "size": "1x1",
+            "title": "Tokopedia",
+            "sub": "Starium",
+            "cta": "Beli",
+            "url": "https://www.tokopedia.com/satrium"
+        },
+        {
+            "id": "t-order",
+            "type": "social",
+            "platform": "order",
+            "size": "1x1",
+            "title": "Order Open PO",
+            "sub": "Batch terbaru sedang dibuka",
+            "cta": "Pesan Sekarang",
+            "url": "https://"
+        },
+        {
+            "id": "t-sp",
+            "type": "spotify",
+            "platform": "spotify",
+            "size": "2x2",
+            "title": "Favorite Music",
+            "sub": "satrium",
+            "cta": "Play",
+            "url": "https://open.spotify.com/playlist/4wxmMjOpAZfcNXxBy9Yc5j?si=hOljLudUTLKWkDaLEz9Ltg&nd=1&dlsi=7bbd98d60c34447d"
+        },
+        {
+            "id": "t-mp",
+            "type": "map",
+            "platform": "link",
+            "size": "2x2",
+            "title": "Purwokerto, Indonesia",
+            "sub": "-7.4115333865467825, 109.23006665645046",
+            "cta": "",
+            "url": "https://maps.google.com/?q=-7.4115333865467825,%20109.23006665645046",
+            "lat": -6.21462,
+            "lng": 106.84513
+        }
+    ]
+}
